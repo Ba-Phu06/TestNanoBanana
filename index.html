@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KIRA Optics | AirFrame 01 Ultra-Light Titanium</title>
+  <meta name="description" content="AirFrame 01 ultra-light 7.8g titanium prescription eyewear by KIRA Optics. Engineered with screwless hinges and triple optical coatings.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@300;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <!-- Boot loader gated on Beat 0 load; hidden immediately in ?screenshot=1 -->
+  <div id="stage-loader" class="stage-loader" role="status" aria-live="polite">
+    <div class="stage-loader__inner">
+      <span class="stage-loader__wordmark">KIRA OPTICS</span>
+      <span class="stage-loader__bar" aria-hidden="true"></span>
+    </div>
+  </div>
+
+  <!-- Minimal bar-free corner header: hidden & inert at p = 0 -->
+  <header id="site-header" class="site-header" inert>
+    <a href="#top" id="brand-home" class="brand-mark" aria-label="KIRA Optics, return to top">KIRA OPTICS</a>
+    <div class="header-actions">
+      <button type="button" class="hdr-btn hdr-btn--ghost" data-open-modal="exam">Book Eye Exam</button>
+      <button type="button" class="hdr-btn hdr-btn--solid" data-open-modal="preorder">Pre-order</button>
+    </div>
+  </header>
+
+  <!-- Fixed full-viewport parallax stage -->
+  <main id="stage" class="stage" aria-label="KIRA Optics AirFrame 01 interactive launch showcase">
+    <!-- World 16:9 Cover Layer Stack (Blurred exterior worlds + S1 desk + S5 lab + S6 studio) -->
+    <div id="cover-stack" class="cover-stack">
+      <!-- Scene 1: Quiet misty morning desk -->
+      <div id="scene-1" class="scene-plate">
+        <img id="img-s1-scene" class="layer-img" src="./assets/layers/s1-scene-1k.webp" alt="Misty morning architectural desk in front of a softly diffused window">
+      </div>
+
+      <!-- Scene 2-4: Pre-Blurred Myopic Exterior Worlds (zero live CSS blur cost) -->
+      <div id="world-blur-wrap" class="world-wrap world-wrap--blur">
+        <div id="blur-s2" class="world-plate">
+          <img id="img-s2-blur" class="layer-img" src="./assets/layers/s2-blur-1k.webp" alt="">
+        </div>
+        <div id="blur-s3" class="world-plate">
+          <img id="img-s3-blur" class="layer-img" src="./assets/layers/s3-blur-1k.webp" alt="">
+        </div>
+        <div id="blur-s4" class="world-plate">
+          <img id="img-s4-blur" class="layer-img" src="./assets/layers/s4-blur-1k.webp" alt="">
+        </div>
+      </div>
+
+      <!-- One-way architectural wipe column (behind locked glasses, masks incoming blurred world) -->
+      <div id="wipe-blur" class="wipe-layer" aria-hidden="true">
+        <img id="img-wipe-blur" class="layer-img" src="./assets/layers/z-wipe-column-1k.webp" alt="">
+      </div>
+    </div>
+
+    <!-- Monumental Z-Sandwiched Cover Title (between S1 desk and resting AirFrame 01 glasses) -->
+    <div id="cover-title-layer" class="cover-title-layer">
+      <h1 class="cover-title">KIRA</h1>
+    </div>
+
+    <!-- Sharp Interior Optical Lens Portal (1:1 pixel-aligned with blurred worlds, masked strictly inside both lenses) -->
+    <div id="world-sharp-portal" class="world-sharp-portal" aria-hidden="true">
+      <div id="sharp-stack" class="cover-stack cover-stack--sharp">
+        <div id="sharp-s2" class="world-plate world-plate--bluelight">
+          <img id="img-s2-sharp" class="layer-img" src="./assets/layers/s2-scene-1k.webp" alt="">
+        </div>
+        <div id="sharp-s3" class="world-plate world-plate--ar">
+          <img id="img-s3-sharp" class="layer-img" src="./assets/layers/s3-scene-1k.webp" alt="">
+        </div>
+        <div id="sharp-s4" class="world-plate world-plate--highindex">
+          <img id="img-s4-sharp" class="layer-img" src="./assets/layers/s4-scene-1k.webp" alt="">
+        </div>
+        <div id="wipe-sharp" class="wipe-layer">
+          <img id="img-wipe-sharp" class="layer-img" src="./assets/layers/z-wipe-column-1k.webp" alt="">
+        </div>
+      </div>
+    </div>
+
+    <!-- Scene 5: Optical Lab Chamber (reveals cleanly through the expanding right lens during zoom-through) -->
+    <div id="scene-5-wrap" class="scene-reveal-wrap">
+      <div class="cover-stack">
+        <img id="img-s5-scene" class="layer-img" src="./assets/layers/s5-scene-1k.webp" alt="Minimalist dark slate optical engineering chamber">
+      </div>
+    </div>
+
+    <!-- Responsive Hero Glasses Rig (S1 resting on desk -> S2-4 locked dead center -> T4 zoom through right lens) -->
+    <div id="hero-glasses-rig" class="hero-glasses-rig" aria-hidden="true">
+      <div id="hero-glasses-shadow" class="glasses-desk-shadow"></div>
+      <img id="img-hero-glasses" class="hero-glasses-img" src="./assets/layers/hero-glasses-1k.webp" alt="KIRA AirFrame 01 matte brushed titanium prescription glasses">
+      <div id="lens-sheen" class="lens-sheen"></div>
+    </div>
+
+    <!-- Scene 1 Near-Lens Foreground Props (stoneware cup & linen sketchbook, in front of resting glasses) -->
+    <div id="s1-near-wrap" class="near-wrap" aria-hidden="true">
+      <div class="cover-stack">
+        <img id="img-s1-near" class="layer-img" src="./assets/layers/s1-near-1k.webp" alt="">
+      </div>
+    </div>
+
+    <!-- Scene 5 Spotlight: 7-Part Mid-Air Exploded Engineering Stack -->
+    <div id="exploded-stage" class="exploded-stage" aria-hidden="true">
+      <div id="exploded-rig" class="exploded-rig">
+        <img id="part-temples" class="exp-part" src="./assets/layers/part-temples-1k.webp" alt="">
+        <img id="part-hinges" class="exp-part" src="./assets/layers/part-hinges-1k.webp" alt="">
+        <img id="part-nosepads" class="exp-part" src="./assets/layers/part-nosepads-1k.webp" alt="">
+        <img id="part-rims" class="exp-part" src="./assets/layers/part-rims-1k.webp" alt="">
+        <img id="part-highindex" class="exp-part" src="./assets/layers/part-lens-highindex-1k.webp" alt="">
+        <img id="part-ar" class="exp-part" src="./assets/layers/part-coat-ar-1k.webp" alt="">
+        <img id="part-bluelight" class="exp-part" src="./assets/layers/part-coat-bluelight-1k.webp" alt="">
+        <div id="snap-glint" class="snap-glint"></div>
+      </div>
+
+      <!-- Calm component spec legend shown during peak mid-air separation -->
+      <div id="exploded-legend" class="exploded-legend">
+        <div class="legend-group">
+          <span class="legend-item">Titanium Rims</span>
+          <span class="legend-item">Silicone Nose Pads</span>
+          <span class="legend-item">Screwless Hinges</span>
+          <span class="legend-item">Ultra-Thin Temples</span>
+        </div>
+        <div class="legend-group legend-group--optics">
+          <span class="legend-item legend-item--blue">Blue-Light Filter</span>
+          <span class="legend-item legend-item--ar">Anti-Reflective Layer</span>
+          <span class="legend-item legend-item--hi">High-Index 1.74 Lens</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Scene 6: Serene Studio Close-Up Finale -->
+    <div id="scene-6-wrap" class="scene-reveal-wrap">
+      <div class="cover-stack">
+        <img id="img-s6-scene" class="layer-img" src="./assets/layers/s6-scene-1k.webp" alt="Serene sunlit limestone studio pedestal">
+      </div>
+      <div id="s6-glasses-wrap" class="s6-glasses-wrap">
+        <div class="s6-glasses-shadow" aria-hidden="true"></div>
+        <img id="img-s6-glasses" class="s6-glasses-img" src="./assets/layers/s6-glasses-3q-1k.webp" alt="KIRA AirFrame 01 brushed titanium glasses resting on honed travertine stone">
+      </div>
+      <div id="s6-near-wrap" class="near-wrap near-wrap--s6" aria-hidden="true">
+        <div class="cover-stack">
+          <img id="img-s6-near" class="layer-img" src="./assets/layers/s6-near-1k.webp" alt="">
+        </div>
+      </div>
+    </div>
+
+    <!-- Editorial Story Beats (each positioned inside its verified calm copy pocket) -->
+    <section id="beat-2" class="story-beat story-beat--light" aria-label="Blue-light studio clarity">
+      <h2 class="beat-headline">Screen glare fades before eye strain starts.</h2>
+      <p class="beat-body">Selective blue-light filtration softens bright studio monitors while keeping fine lines sharp and color-true through both lenses.</p>
+    </section>
+
+    <section id="beat-3" class="story-beat story-beat--dark story-beat--sky-right" aria-label="Sunlit afternoon street clarity">
+      <h2 class="beat-headline">Midday glare turns into crisp street detail.</h2>
+      <p class="beat-body">Multi-layer anti-reflective glass cuts harsh overhead bounce so every crosswalk, limestone edge, and street sign reads cleanly.</p>
+    </section>
+
+    <section id="beat-4" class="story-beat story-beat--light" aria-label="Neon rain night clarity">
+      <h2 class="beat-headline">Rainy night neon stays sharp without halos.</h2>
+      <p class="beat-body">High-index 1.74 aspheric optics pull scattered headlight and neon glare back into crisp midnight contrast.</p>
+    </section>
+
+    <section id="beat-5" class="story-beat story-beat--light story-beat--lab" aria-label="Exploded titanium and optical layers">
+      <h2 class="beat-headline">Seven precision layers built to vanish.</h2>
+      <p class="beat-body">Grade-5 titanium rims, silicone nose pads, screwless hinges, ultra-thin temples, and three optical coatings separate cleanly and snap back into 7.8 grams.</p>
+    </section>
+
+    <section id="beat-6" class="story-beat story-beat--dark story-beat--finale" aria-label="Book an eye exam or pre-order">
+      <h2 class="beat-headline beat-headline--finale">Seven point eight grams. Fitted to your sight.</h2>
+      <p class="beat-body beat-body--finale">Custom high-index prescription lenses mounted inside hand-finished brushed titanium frames, calibrated at a KIRA flagship studio or shipped directly to your door.</p>
+      <div class="finale-actions">
+        <button type="button" class="cta-primary" data-open-modal="exam">Book an Eye Exam / Pre-order</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Scroll height track -->
+  <div id="top" class="scroll-track" aria-hidden="true"></div>
+
+  <!-- Accessible Light-Dismiss Native Modal Dialog -->
+  <dialog id="booking-dialog" class="kira-dialog" closedby="any" aria-labelledby="dialog-heading">
+    <div class="dialog-shell">
+      <div class="dialog-header">
+        <div>
+          <p class="dialog-brand">KIRA OPTICS</p>
+          <h2 id="dialog-heading" class="dialog-title">AirFrame 01 Reservation</h2>
+        </div>
+        <button type="button" class="dialog-close" data-close-modal aria-label="Close dialog">&times;</button>
+      </div>
+
+      <div class="dialog-tabs" role="tablist" aria-label="Choose reservation type">
+        <button type="button" class="dialog-tab is-active" role="tab" aria-selected="true" data-tab="exam">Book an Eye Exam</button>
+        <button type="button" class="dialog-tab" role="tab" aria-selected="false" data-tab="preorder">Pre-order Frame</button>
+      </div>
+
+      <form id="modal-form" class="dialog-form" novalidate>
+        <div id="panel-exam" class="tab-panel">
+          <label class="field">
+            <span class="field-label">Flagship Optical Studio</span>
+            <select name="studio" required>
+              <option value="tokyo">Tokyo Aoyama Studio</option>
+              <option value="copenhagen">Copenhagen Bredgade Studio</option>
+              <option value="newyork">New York SoHo Studio</option>
+              <option value="london">London Marylebone Studio</option>
+            </select>
+          </label>
+          <div class="field-row">
+            <label class="field">
+              <span class="field-label">Preferred Date</span>
+              <input type="date" name="date" required>
+            </label>
+            <label class="field">
+              <span class="field-label">Session Time</span>
+              <select name="time" required>
+                <option value="10:00">10:00 AM</option>
+                <option value="13:30">1:30 PM</option>
+                <option value="16:00">4:00 PM</option>
+              </select>
+            </label>
+          </div>
+        </div>
+
+        <div id="panel-preorder" class="tab-panel" hidden>
+          <div class="field-row">
+            <label class="field">
+              <span class="field-label">Titanium Finish</span>
+              <select name="finish">
+                <option value="brushed-silver">Raw Brushed Silver</option>
+                <option value="matte-graphite">Matte Graphite</option>
+                <option value="warm-champagne">Warm Champagne</option>
+              </select>
+            </label>
+            <label class="field">
+              <span class="field-label">Optical Package</span>
+              <select name="lens">
+                <option value="174-triple">1.74 High-Index + Blue-Light + AR</option>
+                <option value="167-triple">1.67 High-Index + Blue-Light + AR</option>
+                <option value="plano">Non-Prescription Blue-Light + AR</option>
+              </select>
+            </label>
+          </div>
+          <p class="dialog-note">Includes complimentary digital pupillary distance calibration and 30-day custom lens fit guarantee. Ships March 2027.</p>
+        </div>
+
+        <div class="field-row">
+          <label class="field">
+            <span class="field-label">Full Name</span>
+            <input type="text" name="fullName" placeholder="Hana Sato" required>
+          </label>
+          <label class="field">
+            <span class="field-label">Email Address</span>
+            <input type="email" name="email" placeholder="hana@example.com" required>
+          </label>
+        </div>
+
+        <p id="form-feedback" class="form-feedback" role="status" aria-live="polite" hidden></p>
+
+        <div class="dialog-footer">
+          <button type="button" class="dlg-btn dlg-btn--secondary" data-close-modal>Cancel</button>
+          <button type="submit" id="dialog-submit" class="dlg-btn dlg-btn--primary">Confirm Eye Exam</button>
+        </div>
+      </form>
+    </div>
+  </dialog>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>

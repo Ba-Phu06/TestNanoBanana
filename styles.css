@@ -33,11 +33,12 @@ html, body {
   overflow-x: clip;
 }
 
-/* Scroll height track behind the fixed cinema stage (hands off smoothly into editorial flow) */
+/* Scroll height track behind the fixed cinema stage (svh prevents mobile URL-bar reflow jitter) */
 .scroll-track {
   position: relative;
   width: 100%;
-  height: 820dvh;
+  height: 820vh;
+  height: 820svh;
   pointer-events: none;
 }
 
@@ -210,8 +211,10 @@ html, body {
   position: absolute;
   top: 50%;
   left: 50%;
-  width: max(108vw, calc(108dvh * 16 / 9));
-  height: max(108dvh, calc(108vw * 9 / 16));
+  width: max(108vw, calc(108vh * 16 / 9));
+  width: max(108vw, calc(108lvh * 16 / 9));
+  height: max(108vh, calc(108vw * 9 / 16));
+  height: max(108lvh, calc(108vw * 9 / 16));
   transform: translate3d(-50%, -50%, 0);
 }
 
@@ -782,12 +785,23 @@ html, body {
   border: 1px solid var(--ink-dark);
 }
 
-/* Mobile Portrait Safety: Frames NEVER Crop Off Edges */
+/* Mobile Portrait Safety: Frames NEVER Crop & Cut GPU Fill-Rate ~4.5x */
 @media (max-width: 720px) {
   :root {
     --glasses-w: min(86vw, 355px);
     --exploded-w: min(80vw, 315px);
     --s6-glasses-w: min(84vw, 345px);
+  }
+
+  /* Match viewport directly on portrait mobile so object-fit: cover avoids 1620px-wide GPU surfaces */
+  .cover-stack {
+    width: 100vw;
+    height: 100vh;
+    height: 100lvh;
+  }
+
+  .exploded-stage {
+    perspective: 900px;
   }
 
   .site-header {

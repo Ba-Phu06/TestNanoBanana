@@ -52,10 +52,18 @@ function waitForImages(imgs, timeoutMs = 6000) {
   });
 }
 
-function warmDecodeOffscreen() {
-  for (const img of document.querySelectorAll('.stage img')) {
-    if (typeof img.decode === 'function') img.decode().catch(() => {});
+function warmDecodeSequential() {
+  const queue = Array.from(document.querySelectorAll('.stage img')).filter(
+    (img) => typeof img.decode === 'function'
+  );
+  let idx = 0;
+  const schedule = window.requestIdleCallback || ((cb) => setTimeout(cb, 75));
+  function next() {
+    if (idx >= queue.length) return;
+    const img = queue[idx++];
+    img.decode().catch(() => {}).finally(() => schedule(next));
   }
+  schedule(next);
 }
 
 /** Lift the fixed cinema stage smoothly offscreen as native editorial content enters below. */
@@ -120,6 +128,7 @@ async function boot() {
   const reducedQuery = params.get('reducedMotion') === '1';
   const reducedMedia = window.matchMedia('(prefers-reduced-motion: reduce)');
   const finePointer = window.matchMedia('(pointer: fine)');
+  const isTouch = window.matchMedia('(pointer: coarse)').matches || navigator.maxTouchPoints > 0;
 
   let reduced = reducedQuery || reducedMedia.matches;
   let metrics = measureMetrics(dom);
@@ -135,7 +144,8 @@ async function boot() {
     const dt = state.lastTime ? Math.min(0.05, (now - state.lastTime) / 1000) : 1 / 60;
     state.lastTime = now;
 
-    if (screenshotMode || reduced) {
+    if (screenshotMode || reduced || isTouch) {
+      // On touch devices, bind directly to native OS inertial scroll (zero JS lerp lag)
       state.currentP = state.targetP;
       state.pointer.x = 0; state.pointer.y = 0;
     } else {
@@ -151,7 +161,7 @@ async function boot() {
 
     const pDelta = Math.abs(state.targetP - state.currentP);
     const ptrDelta = Math.abs(state.targetPointer.x - state.pointer.x) + Math.abs(state.targetPointer.y - state.pointer.y);
-    if (!screenshotMode && !reduced && !culled && (pDelta > 0.00025 || ptrDelta > 0.002)) {
+    if (!screenshotMode && !reduced && !isTouch && !culled && (pDelta > 0.00025 || ptrDelta > 0.002)) {
       state.rafId = requestAnimationFrame(tick);
     } else {
       state.lastTime = 0;
@@ -171,15 +181,19 @@ async function boot() {
       scheduleRender();
     }, { passive: true });
 
-    window.addEventListener('pointermove', (event) => {
-      if (!finePointer.matches || reduced || dom._stageCulled) return;
-      state.targetPointer.x = (event.clientX / metrics.vw) * 2 - 1;
-      state.targetPointer.y = (event.clientY / metrics.vh) * 2 - 1;
-      scheduleRender();
-    }, { passive: true });
+    if (!isTouch) {
+      window.addEventListener('pointermove', (event) => {
+        if (!finePointer.matches || reduced || dom._stageCulled) return;
+        state.targetPointer.x = (event.clientX / metrics.vw) * 2 - 1;
+        state.targetPointer.y = (event.clientY / metrics.vh) * 2 - 1;
+        scheduleRender();
+      }, { passive: true });
+    }
   }
 
   window.addEventListener('resize', () => {
+    // Ignore vertical-only mobile browser address-bar resizes (prevents scroll jump/jitter)
+    if ((isTouch || metrics.isMobile) && Math.abs(window.innerWidth - metrics.vw) < 2) return;
     metrics = measureMetrics(dom);
     dom._lastMaskKey = '';
     state.scrollY = window.scrollY;
@@ -219,7 +233,7 @@ async function boot() {
     requestAnimationFrame(() => requestAnimationFrame(() => { document.body.id = 'screenshot-ready'; }));
   } else {
     dom.loader.classList.add('is-hidden');
-    warmDecodeOffscreen();
+    warmDecodeSequential();
     scheduleRender();
   }
 }

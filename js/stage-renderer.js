@@ -59,8 +59,9 @@ function renderWipeWorlds(p, px, py, reduced, dom, metrics) {
     return;
   }
 
-  const driftX = reduced ? 0 : (p - 0.18) * -28 + px * 14;
-  const driftY = reduced ? 0 : py * 8;
+  const noDrift = reduced || metrics.isMobile;
+  const driftX = noDrift ? 0 : (p - 0.18) * -28 + px * 14;
+  const driftY = noDrift ? 0 : py * 8;
   const worldTransform = `translate3d(${driftX.toFixed(2)}px, ${driftY.toFixed(2)}px, 0)`;
 
   const s2Active = p < T.t2End;
@@ -94,7 +95,7 @@ function renderWipeWorlds(p, px, py, reduced, dom, metrics) {
     const t3 = smoothstep(remap(p, T.t3Start, T.t3End));
     const clipLeftPct = reduced ? (p >= T.t3Start ? 0 : 100) : (1 - t3) * 100;
     const clipVal = clipLeftPct <= 0.05 ? 'none' : `inset(0 0 0 ${clipLeftPct.toFixed(2)}%)`;
-    const s4LiftPx = -Math.round(metrics.vh * 0.038);
+    const s4LiftPx = metrics.isMobile ? 0 : -Math.round(metrics.vh * 0.038);
     const s4Transform = `translate3d(${driftX.toFixed(2)}px, ${(driftY + s4LiftPx).toFixed(2)}px, 0)`;
     setClip(dom.blurS4, clipVal);
     setClip(dom.sharpS4, clipVal);
@@ -168,7 +169,7 @@ export function renderStage(p, pointer, reduced, dom, metrics) {
     const deskY = (metrics.isMobile ? metrics.vh * 0.215 : metrics.vh * 0.145) * (1 - t1);
     const deskScale = 1 - 0.04 * (1 - t1);
     const t4 = smoothstep(remap(p, T.t4Start, T.t4End));
-    const zoomScale = reduced ? 1 : 1 + easeOutCubic(t4) * 5.2;
+    const zoomScale = reduced ? 1 : 1 + easeOutCubic(t4) * (metrics.isMobile ? 4.2 : 5.2);
     const totalScale = deskScale * zoomScale;
 
     const subtleX = p < T.t1End ? px * -16 * (1 - t1) : 0;

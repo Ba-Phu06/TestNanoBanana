@@ -17,14 +17,20 @@ export function renderExplodedSpotlight(p, px, py, reduced, dom, metrics) {
     return;
   }
 
-  // Open Scene 5 optical lab smoothly through the expanding right-lens aperture (uses cached metrics)
+  // Open Scene 5 optical lab: circle aperture on desktop, pure GPU opacity fade on mobile
   const t4 = smoothstep(remap(p, T.t4Start, T.t4End));
-  if (t4 < 0.995 && !reduced) {
-    const rxPct = ((metrics.vw / 2 + metrics.rigW * 0.2383) / metrics.vw) * 100;
-    const radiusPct = 3 + easeOutCubic(t4) * 145;
-    dom.scene5Wrap.style.clipPath = `circle(${radiusPct.toFixed(1)}% at ${rxPct.toFixed(2)}% 50%)`;
-  } else if (dom.scene5Wrap.style.clipPath !== 'none') {
-    dom.scene5Wrap.style.clipPath = 'none';
+  if (metrics.isMobile || reduced) {
+    if (dom.scene5Wrap.style.clipPath !== 'none') dom.scene5Wrap.style.clipPath = 'none';
+    dom.scene5Wrap.style.opacity = reduced ? '1' : smoothstep(remap(t4, 0.25, 0.92)).toFixed(3);
+  } else {
+    dom.scene5Wrap.style.opacity = '1';
+    if (t4 < 0.995) {
+      const rxPct = ((metrics.vw / 2 + metrics.rigW * 0.2383) / metrics.vw) * 100;
+      const radiusPct = 3 + easeOutCubic(t4) * 145;
+      dom.scene5Wrap.style.clipPath = `circle(${radiusPct.toFixed(1)}% at ${rxPct.toFixed(2)}% 50%)`;
+    } else if (dom.scene5Wrap.style.clipPath !== 'none') {
+      dom.scene5Wrap.style.clipPath = 'none';
+    }
   }
 
   const expVisible = p >= T.t4End - 0.015 && p < T.t5End;

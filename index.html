@@ -9,6 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@300;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./hybrid.css">
 </head>
 <body>
   <!-- Boot loader gated on Beat 0 load; hidden immediately in ?screenshot=1 -->
@@ -19,9 +20,20 @@
     </div>
   </div>
 
-  <!-- Minimal bar-free corner header: hidden & inert at p = 0 -->
+  <!-- Hairline cinema scroll-progress indicator -->
+  <div id="scroll-progress" class="scroll-progress" aria-hidden="true">
+    <span id="scroll-progress-bar" class="scroll-progress__bar"></span>
+  </div>
+
+  <!-- Minimal bar-free corner header during cinema; expands cleanly in editorial flow -->
   <header id="site-header" class="site-header" inert>
     <a href="#top" id="brand-home" class="brand-mark" aria-label="KIRA Optics, return to top">KIRA OPTICS</a>
+    <nav class="header-nav" aria-label="Product sections">
+      <a href="#configure" class="header-nav__link">Configure</a>
+      <a href="#engineering" class="header-nav__link">Engineering</a>
+      <a href="#specifications" class="header-nav__link">Specs</a>
+      <a href="#studios" class="header-nav__link">Studios</a>
+    </nav>
     <div class="header-actions">
       <button type="button" class="hdr-btn hdr-btn--ghost" data-open-modal="exam">Book Eye Exam</button>
       <button type="button" class="hdr-btn hdr-btn--solid" data-open-modal="preorder">Pre-order</button>
@@ -171,12 +183,321 @@
       <p class="beat-body beat-body--finale">Custom high-index prescription lenses mounted inside hand-finished brushed titanium frames, calibrated at a KIRA flagship studio or shipped directly to your door.</p>
       <div class="finale-actions">
         <button type="button" class="cta-primary" data-open-modal="exam">Book an Eye Exam / Pre-order</button>
+        <a href="#configure" class="cta-secondary">Explore Specs &amp; Configurator</a>
       </div>
     </section>
   </main>
 
-  <!-- Scroll height track -->
+  <!-- Scroll height track for Part 1 cinema stage -->
   <div id="top" class="scroll-track" aria-hidden="true"></div>
+
+  <!-- Part 2: Native Editorial Product & Interactive Optical Studio Experience -->
+  <div id="editorial-content" class="editorial-content">
+    <!-- Section A: Interactive Frame Configurator & Live Optical Clarity Simulator -->
+    <section id="configure" class="ed-section" aria-labelledby="cfg-heading">
+      <div class="ed-container">
+        <div class="ed-head">
+          <h2 id="cfg-heading" class="ed-title">Configure your AirFrame 01.</h2>
+          <p class="ed-lead">Switch between titanium finishes, inspect the frame from two studio angles, or test the prescription clarity slider against real studio, street, and midnight rain scenes.</p>
+        </div>
+
+        <div class="cfg-grid">
+          <div class="cfg-stage-card">
+            <div class="cfg-mode-bar">
+              <div class="seg-group" role="group" aria-label="Preview mode">
+                <button type="button" class="seg-btn is-active" data-cfg-mode="studio">Studio Frame</button>
+                <button type="button" class="seg-btn" data-cfg-mode="clarity">Clarity Simulator</button>
+              </div>
+              <div id="cfg-angle-group" class="seg-group" role="group" aria-label="Frame angle">
+                <button type="button" class="seg-btn is-active" data-cfg-angle="3q">3/4 Macro</button>
+                <button type="button" class="seg-btn" data-cfg-angle="front">Front View</button>
+              </div>
+            </div>
+
+            <div class="cfg-viewport">
+              <div id="cfg-frame-view" class="cfg-frame-view">
+                <div class="cfg-frame-shadow" aria-hidden="true"></div>
+                <img id="cfg-frame-img" class="cfg-frame-img finish-brushed-silver" src="./assets/layers/s6-glasses-3q-1k.webp" alt="Configured KIRA AirFrame 01 titanium frame preview">
+                <span id="cfg-coating-badge" class="cfg-coating-badge">1.74 High-Index + Blue-Light + AR</span>
+              </div>
+
+              <div id="cfg-sim-view" class="cfg-sim-view" hidden>
+                <img id="cfg-sim-blur-img" class="cfg-sim-img" src="./assets/layers/s2-blur-1k.webp" alt="Uncorrected nearsighted view">
+                <div id="cfg-sim-sharp-wrap" class="cfg-sim-sharp-wrap">
+                  <img id="cfg-sim-sharp-img" class="cfg-sim-img" src="./assets/layers/s2-scene-1k.webp" alt="Corrected AirFrame 01 optical clarity view">
+                </div>
+                <div id="cfg-sim-divider" class="cfg-sim-divider" aria-hidden="true">
+                  <span class="cfg-sim-knob">&harr;</span>
+                </div>
+                <input id="cfg-sim-range" class="cfg-sim-range" type="range" min="12" max="88" value="50" aria-label="Compare uncorrected blur with AirFrame 01 lens clarity">
+                <div class="cfg-sim-labels" aria-hidden="true">
+                  <span class="sim-tag">Outside Rim</span>
+                  <span class="sim-tag">Through AirFrame 01</span>
+                </div>
+                <div class="cfg-sim-scenes" role="group" aria-label="Select lighting environment">
+                  <button type="button" class="sim-scene-btn is-active" data-sim-scene="studio">Blue-Light Studio</button>
+                  <button type="button" class="sim-scene-btn" data-sim-scene="street">Sunlit Street</button>
+                  <button type="button" class="sim-scene-btn" data-sim-scene="night">Rainy Night</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="cfg-panel">
+            <div>
+              <h3 class="cfg-group-title">Titanium Finish</h3>
+              <div class="swatch-row">
+                <button type="button" class="swatch-btn is-active" data-finish="brushed-silver" aria-pressed="true">
+                  <span class="swatch-dot swatch-dot--silver" aria-hidden="true"></span>
+                  <span class="swatch-name">Raw Brushed Silver</span>
+                </button>
+                <button type="button" class="swatch-btn" data-finish="matte-graphite" aria-pressed="false">
+                  <span class="swatch-dot swatch-dot--graphite" aria-hidden="true"></span>
+                  <span class="swatch-name">Matte Graphite</span>
+                </button>
+                <button type="button" class="swatch-btn" data-finish="warm-champagne" aria-pressed="false">
+                  <span class="swatch-dot swatch-dot--champagne" aria-hidden="true"></span>
+                  <span class="swatch-name">Warm Champagne</span>
+                </button>
+              </div>
+            </div>
+
+            <div>
+              <h3 class="cfg-group-title">Optical Lens Architecture</h3>
+              <div class="lens-options">
+                <button type="button" class="lens-opt is-active" data-lens="174-triple" aria-pressed="true">
+                  <span>
+                    <span class="lens-opt__title">1.74 High-Index + Blue-Light + AR</span>
+                    <span class="lens-opt__sub">Ultra-thin aspheric glass for strong prescriptions (-4.00 to -10.00)</span>
+                  </span>
+                  <span class="lens-opt__price">$450</span>
+                </button>
+                <button type="button" class="lens-opt" data-lens="167-triple" aria-pressed="false">
+                  <span>
+                    <span class="lens-opt__title">1.67 High-Index + Blue-Light + AR</span>
+                    <span class="lens-opt__sub">Balanced featherweight prescription clarity (-0.50 to -4.00)</span>
+                  </span>
+                  <span class="lens-opt__price">$400</span>
+                </button>
+                <button type="button" class="lens-opt" data-lens="plano" aria-pressed="false">
+                  <span>
+                    <span class="lens-opt__title">Non-Prescription Blue-Light + AR</span>
+                    <span class="lens-opt__sub">Zero-power optical glass for studio screens and night glare</span>
+                  </span>
+                  <span class="lens-opt__price">$340</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="cfg-summary">
+              <div class="cfg-price-row">
+                <span class="cfg-total-label">Configured total</span>
+                <span id="cfg-total-price" class="cfg-total-price">$450</span>
+              </div>
+              <p class="cfg-ship-note">Includes custom prescription grinding, leather travel case, and 30-day studio fit guarantee.</p>
+              <div class="cfg-cta-stack">
+                <button type="button" id="cfg-order-btn" class="cta-primary">Pre-order Configured Frame</button>
+                <button type="button" class="cta-secondary" data-open-modal="exam">Book Studio Fitting</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section B: Interactive 7-Layer 3D Engineering Inspector -->
+    <section id="engineering" class="ed-section ed-section--dark" aria-labelledby="eng-heading">
+      <div class="ed-container">
+        <div class="ed-head">
+          <h2 id="eng-heading" class="ed-title">Inspect all seven layers in 3D.</h2>
+          <p class="ed-lead">Drag the assembly slider or select any titanium component or optical coating to isolate how AirFrame 01 locks together at 7.8 grams.</p>
+        </div>
+
+        <div class="eng-grid">
+          <div class="eng-stage-card">
+            <div id="eng-rig" class="eng-rig" aria-hidden="true">
+              <img id="eng-part-temples" class="eng-part" src="./assets/layers/part-temples-1k.webp" alt="">
+              <img id="eng-part-hinges" class="eng-part" src="./assets/layers/part-hinges-1k.webp" alt="">
+              <img id="eng-part-nosepads" class="eng-part" src="./assets/layers/part-nosepads-1k.webp" alt="">
+              <img id="eng-part-rims" class="eng-part" src="./assets/layers/part-rims-1k.webp" alt="">
+              <img id="eng-part-highindex" class="eng-part" src="./assets/layers/part-lens-highindex-1k.webp" alt="">
+              <img id="eng-part-ar" class="eng-part" src="./assets/layers/part-coat-ar-1k.webp" alt="">
+              <img id="eng-part-bluelight" class="eng-part" src="./assets/layers/part-coat-bluelight-1k.webp" alt="">
+            </div>
+
+            <div class="eng-scrubber">
+              <label for="eng-range">Layer Separation</label>
+              <input id="eng-range" class="eng-range" type="range" min="0" max="100" value="85">
+              <button type="button" id="eng-toggle-btn" class="eng-toggle-btn">Snap Together</button>
+            </div>
+          </div>
+
+          <div>
+            <div class="eng-parts-list" role="group" aria-label="Isolate frame layer">
+              <button type="button" class="eng-part-btn" data-inspect-part="bluelight">
+                <span class="eng-part-btn__name">Blue-Light Filter Coating</span>
+                <span class="eng-part-btn__metric">38% @ 415nm</span>
+              </button>
+              <button type="button" class="eng-part-btn" data-inspect-part="ar">
+                <span class="eng-part-btn__name">Anti-Reflective Layer</span>
+                <span class="eng-part-btn__metric">99.4% Trans.</span>
+              </button>
+              <button type="button" class="eng-part-btn" data-inspect-part="highindex">
+                <span class="eng-part-btn__name">1.74 High-Index Lens</span>
+                <span class="eng-part-btn__metric">Aspheric UV400</span>
+              </button>
+              <button type="button" class="eng-part-btn" data-inspect-part="rims">
+                <span class="eng-part-btn__name">Grade-5 Titanium Rims</span>
+                <span class="eng-part-btn__metric">0.9mm Gauge</span>
+              </button>
+              <button type="button" class="eng-part-btn" data-inspect-part="nosepads">
+                <span class="eng-part-btn__name">Silicone Nose Pads</span>
+                <span class="eng-part-btn__metric">Medical-Grade</span>
+              </button>
+              <button type="button" class="eng-part-btn" data-inspect-part="hinges">
+                <span class="eng-part-btn__name">Screwless Flex Hinges</span>
+                <span class="eng-part-btn__metric">40k+ Cycles</span>
+              </button>
+              <button type="button" class="eng-part-btn" data-inspect-part="temples">
+                <span class="eng-part-btn__name">Ultra-Thin Temples</span>
+                <span class="eng-part-btn__metric">1.1mm Taper</span>
+              </button>
+            </div>
+
+            <div class="eng-detail-box" aria-live="polite">
+              <h3 id="eng-detail-title">All Seven Precision Layers</h3>
+              <p id="eng-detail-desc">Select any component above or drag the assembly slider to inspect how beta-titanium hardware and triple optical coatings interlock into 7.8 grams.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section C: Precision Specifications & Face Fit Calibration -->
+    <section id="specifications" class="ed-section" aria-labelledby="specs-heading">
+      <div class="ed-container">
+        <div class="ed-head">
+          <h2 id="specs-heading" class="ed-title">Measured to a tenth of a millimeter.</h2>
+          <p class="ed-lead">Hand-finished in Sabae, Fukui from Japanese aerospace beta-titanium for zero-fatigue all-day optical alignment.</p>
+        </div>
+
+        <div class="specs-grid">
+          <dl class="spec-table">
+            <div class="spec-row"><dt>Frame Chassis Weight</dt><dd>7.8g (without lenses)</dd></div>
+            <div class="spec-row"><dt>Titanium Alloy</dt><dd>Grade-5 Beta-Titanium (Ti-6Al-4V)</dd></div>
+            <div class="spec-row"><dt>Frame Geometry</dt><dd>47mm Lens / 21mm Bridge / 145mm Temple</dd></div>
+            <div class="spec-row"><dt>Rim Profile</dt><dd>0.9mm CNC-milled rounded panto</dd></div>
+            <div class="spec-row"><dt>Hinge Mechanism</dt><dd>Zero-screw monolithic flex leaf</dd></div>
+            <div class="spec-row"><dt>Optical Transmission</dt><dd>99.4% visible spectrum (7-layer AR)</dd></div>
+            <div class="spec-row"><dt>Blue-Light Attenuation</dt><dd>38% selective cut at 415nm, UV400</dd></div>
+            <div class="spec-row"><dt>Prescription Range</dt><dd>+6.00 to -10.00 Sphere / -4.00 Cyl</dd></div>
+          </dl>
+
+          <div class="fit-card">
+            <h3>Face Width Fit Guide</h3>
+            <p class="fit-card__intro">Choose your typical eyewear fit to see how the 47-21-145 titanium geometry adapts to your proportions.</p>
+            <div class="fit-pills" role="group" aria-label="Select face width">
+              <button type="button" class="fit-pill" data-fit="narrow" aria-pressed="false">Narrow</button>
+              <button type="button" class="fit-pill is-active" data-fit="medium" aria-pressed="true">Medium</button>
+              <button type="button" class="fit-pill" data-fit="wide" aria-pressed="false">Wide</button>
+            </div>
+            <div id="fit-result" class="fit-result" aria-live="polite">
+              Balanced signature fit. The 47-21-145 geometry centers your pupils directly inside the optical sweet spot with featherweight temple tension.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section D: Flagship Optical Studios -->
+    <section id="studios" class="ed-section ed-section--tinted" aria-labelledby="studios-heading">
+      <div class="ed-container">
+        <div class="ed-head">
+          <h2 id="studios-heading" class="ed-title">Private digital eye exams in four studios.</h2>
+          <p class="ed-lead">Every appointment includes 3D wavefront refraction mapping, custom pupillary calibration, and hand-adjusted titanium fitting.</p>
+        </div>
+
+        <div class="studios-grid">
+          <article class="studio-card">
+            <div>
+              <h3>Tokyo Aoyama</h3>
+              <p>5-7-21 Minami-Aoyama, Minato-ku</p>
+              <p class="studio-hours">Tue-Sun 10:00 - 19:30</p>
+            </div>
+            <button type="button" class="studio-btn" data-book-studio="tokyo">Book Tokyo Exam</button>
+          </article>
+          <article class="studio-card">
+            <div>
+              <h3>Copenhagen Bredgade</h3>
+              <p>Bredgade 45, 1260 Indre By</p>
+              <p class="studio-hours">Mon-Sat 10:00 - 18:30</p>
+            </div>
+            <button type="button" class="studio-btn" data-book-studio="copenhagen">Book Copenhagen Exam</button>
+          </article>
+          <article class="studio-card">
+            <div>
+              <h3>New York SoHo</h3>
+              <p>114 Mercer Street, Ground Floor</p>
+              <p class="studio-hours">Daily 10:30 - 19:00</p>
+            </div>
+            <button type="button" class="studio-btn" data-book-studio="newyork">Book SoHo Exam</button>
+          </article>
+          <article class="studio-card">
+            <div>
+              <h3>London Marylebone</h3>
+              <p>28 Chiltern Street, W1U 7QG</p>
+              <p class="studio-hours">Mon-Sat 10:00 - 18:30</p>
+            </div>
+            <button type="button" class="studio-btn" data-book-studio="london">Book London Exam</button>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section E: Native Accessible FAQ Accordion -->
+    <section id="faq" class="ed-section" aria-labelledby="faq-heading">
+      <div class="ed-container">
+        <div class="ed-head">
+          <h2 id="faq-heading" class="ed-title">Common questions before ordering.</h2>
+        </div>
+
+        <div class="faq-list">
+          <details class="faq-item">
+            <summary>Can I pre-order AirFrame 01 before taking my eye exam?</summary>
+            <p class="faq-answer">Yes. Your pre-order reserves a numbered Grade-5 titanium chassis in your chosen finish. You can submit an existing prescription later by email or complete a complimentary eye exam at any KIRA studio before we cut your lenses.</p>
+          </details>
+          <details class="faq-item">
+            <summary>Does the blue-light filter make whites look yellow?</summary>
+            <p class="faq-answer">No. Our selective 415nm coating targets peak LED blue-violet scatter without shifting color balance, so designers, photographers, and architects see neutral whites on calibrated monitors.</p>
+          </details>
+          <details class="faq-item">
+            <summary>How durable are screwless titanium hinges for daily travel?</summary>
+            <p class="faq-answer">Each hinge is CNC-cut from a single beta-titanium flex leaf with zero screws to back out or corrode. Every frame includes a lifetime studio realignment service and a 2-year structural warranty.</p>
+          </details>
+          <details class="faq-item">
+            <summary>What if my prescription changes or the fit needs adjustment?</summary>
+            <p class="faq-answer">Every online order includes a 30-day home trial with free return shipping and complimentary micro-adjustments at our flagship studios, plus discounted lens replacement whenever your prescription updates.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- Architectural Footer -->
+    <footer class="site-footer">
+      <div class="footer-inner">
+        <span class="footer-brand">KIRA OPTICS</span>
+        <nav class="footer-links" aria-label="Footer navigation">
+          <a href="#top">Launch Film</a>
+          <a href="#configure">Configure</a>
+          <a href="#engineering">Engineering</a>
+          <a href="#specifications">Specs</a>
+          <a href="#studios">Studios</a>
+          <a href="#faq">FAQ</a>
+        </nav>
+        <p class="footer-note">AirFrame 01 Ultra-Light Titanium. Sabae Craftsmanship.</p>
+      </div>
+    </footer>
+  </div>
 
   <!-- Accessible Light-Dismiss Native Modal Dialog -->
   <dialog id="booking-dialog" class="kira-dialog" closedby="any" aria-labelledby="dialog-heading">

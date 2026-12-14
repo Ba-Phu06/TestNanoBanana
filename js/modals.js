@@ -1,8 +1,8 @@
-/** Accessible native <dialog closedby="any"> modal controller with light-dismiss fallback. */
+/** Accessible native <dialog closedby="any"> modal controller with preset pre-fill and fallback. */
 
 export function initModals() {
   const dialog = document.getElementById('booking-dialog');
-  if (!dialog) return;
+  if (!dialog) return () => {};
 
   const tabs = Array.from(dialog.querySelectorAll('[data-tab]'));
   const examPanel = document.getElementById('panel-exam');
@@ -34,12 +34,14 @@ export function initModals() {
     }
   }
 
-  function openModal(mode) {
+  function openModal(mode, preset = {}) {
     setMode(mode);
+    if (preset.finish && form.elements.finish) form.elements.finish.value = preset.finish;
+    if (preset.lens && form.elements.lens) form.elements.lens.value = preset.lens;
+    if (preset.studio && form.elements.studio) form.elements.studio.value = preset.studio;
     if (!dialog.open) dialog.showModal();
   }
 
-  // Wire header and finale CTA buttons
   for (const btn of document.querySelectorAll('[data-open-modal]')) {
     btn.addEventListener('click', () => openModal(btn.dataset.openModal));
   }
@@ -82,8 +84,11 @@ export function initModals() {
       feedback.textContent = `Eye exam requested for ${name} at ${studioText} on ${dateVal}. Confirmation sent to ${email}.`;
     } else {
       const finishText = form.elements.finish.selectedOptions[0].textContent;
-      feedback.textContent = `AirFrame 01 (${finishText}) pre-order reserved for ${name}. Order details sent to ${email}.`;
+      const lensText = form.elements.lens.selectedOptions[0].textContent;
+      feedback.textContent = `AirFrame 01 (${finishText}, ${lensText}) pre-order reserved for ${name}. Order details sent to ${email}.`;
     }
     feedback.hidden = false;
   });
+
+  return openModal;
 }

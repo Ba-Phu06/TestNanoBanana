@@ -1,51 +1,31 @@
-/** Application bootstrap, deltaTime-damped scroll/pointer loop, cached metrics, and QA hooks. */
+/** Application bootstrap: hybrid cinema-to-editorial scroll loop, cached metrics, and QA hooks. */
 
 import { clamp } from './timeline.js';
 import { renderStage } from './stage-renderer.js';
 import { initModals } from './modals.js';
+import { initHybridSections } from './hybrid-sections.js';
+
+const DOM_IDS = {
+  loader: 'stage-loader', header: 'site-header', brandHome: 'brand-home',
+  scrollProgress: 'scroll-progress', scrollProgressBar: 'scroll-progress-bar',
+  stage: 'stage', cinemaTrack: 'top', scene1: 'scene-1', coverTitleLayer: 'cover-title-layer',
+  s1NearWrap: 's1-near-wrap', worldBlurWrap: 'world-blur-wrap',
+  blurS2: 'blur-s2', blurS3: 'blur-s3', blurS4: 'blur-s4', wipeBlur: 'wipe-blur',
+  sharpPortal: 'world-sharp-portal', sharpS2: 'sharp-s2', sharpS3: 'sharp-s3',
+  sharpS4: 'sharp-s4', wipeSharp: 'wipe-sharp', heroRig: 'hero-glasses-rig',
+  heroShadow: 'hero-glasses-shadow', lensSheen: 'lens-sheen', scene5Wrap: 'scene-5-wrap',
+  explodedStage: 'exploded-stage', explodedRig: 'exploded-rig', explodedLegend: 'exploded-legend',
+  snapGlint: 'snap-glint', partTemples: 'part-temples', partHinges: 'part-hinges',
+  partNosepads: 'part-nosepads', partRims: 'part-rims', partHighindex: 'part-highindex',
+  partAr: 'part-ar', partBluelight: 'part-bluelight', scene6Wrap: 'scene-6-wrap',
+  s6GlassesWrap: 's6-glasses-wrap', s6NearWrap: 's6-near-wrap',
+  beat2: 'beat-2', beat3: 'beat-3', beat4: 'beat-4', beat5: 'beat-5', beat6: 'beat-6',
+};
 
 function collectDom() {
-  return {
-    loader: document.getElementById('stage-loader'),
-    header: document.getElementById('site-header'),
-    brandHome: document.getElementById('brand-home'),
-    scene1: document.getElementById('scene-1'),
-    coverTitleLayer: document.getElementById('cover-title-layer'),
-    s1NearWrap: document.getElementById('s1-near-wrap'),
-    worldBlurWrap: document.getElementById('world-blur-wrap'),
-    blurS2: document.getElementById('blur-s2'),
-    blurS3: document.getElementById('blur-s3'),
-    blurS4: document.getElementById('blur-s4'),
-    wipeBlur: document.getElementById('wipe-blur'),
-    sharpPortal: document.getElementById('world-sharp-portal'),
-    sharpS2: document.getElementById('sharp-s2'),
-    sharpS3: document.getElementById('sharp-s3'),
-    sharpS4: document.getElementById('sharp-s4'),
-    wipeSharp: document.getElementById('wipe-sharp'),
-    heroRig: document.getElementById('hero-glasses-rig'),
-    heroShadow: document.getElementById('hero-glasses-shadow'),
-    lensSheen: document.getElementById('lens-sheen'),
-    scene5Wrap: document.getElementById('scene-5-wrap'),
-    explodedStage: document.getElementById('exploded-stage'),
-    explodedRig: document.getElementById('exploded-rig'),
-    explodedLegend: document.getElementById('exploded-legend'),
-    snapGlint: document.getElementById('snap-glint'),
-    partTemples: document.getElementById('part-temples'),
-    partHinges: document.getElementById('part-hinges'),
-    partNosepads: document.getElementById('part-nosepads'),
-    partRims: document.getElementById('part-rims'),
-    partHighindex: document.getElementById('part-highindex'),
-    partAr: document.getElementById('part-ar'),
-    partBluelight: document.getElementById('part-bluelight'),
-    scene6Wrap: document.getElementById('scene-6-wrap'),
-    s6GlassesWrap: document.getElementById('s6-glasses-wrap'),
-    s6NearWrap: document.getElementById('s6-near-wrap'),
-    beat2: document.getElementById('beat-2'),
-    beat3: document.getElementById('beat-3'),
-    beat4: document.getElementById('beat-4'),
-    beat5: document.getElementById('beat-5'),
-    beat6: document.getElementById('beat-6'),
-  };
+  const out = {};
+  for (const [k, id] of Object.entries(DOM_IDS)) out[k] = document.getElementById(id);
+  return out;
 }
 
 function measureMetrics(dom) {
@@ -53,8 +33,9 @@ function measureMetrics(dom) {
   const vh = window.innerHeight;
   const rigW = dom.heroRig.offsetWidth || Math.min(vw * 0.52, 760);
   const rigH = dom.heroRig.offsetHeight || rigW * (400 / 980);
-  const maxScroll = Math.max(1, document.documentElement.scrollHeight - vh);
-  return { vw, vh, rigW, rigH, maxScroll, isMobile: vw <= 720 };
+  const trackH = dom.cinemaTrack ? dom.cinemaTrack.offsetHeight : vh * 8.2;
+  const cinemaScrollLen = Math.max(1, trackH - vh);
+  return { vw, vh, rigW, rigH, cinemaScrollLen, isMobile: vw <= 720 };
 }
 
 function waitForImages(imgs, timeoutMs = 6000) {
@@ -63,10 +44,7 @@ function waitForImages(imgs, timeoutMs = 6000) {
     if (pending.length === 0) { resolve(); return; }
     let remaining = pending.length;
     const timer = setTimeout(resolve, timeoutMs);
-    const done = () => {
-      remaining -= 1;
-      if (remaining <= 0) { clearTimeout(timer); resolve(); }
-    };
+    const done = () => { if (--remaining <= 0) { clearTimeout(timer); resolve(); } };
     for (const img of pending) {
       img.addEventListener('load', done, { once: true });
       img.addEventListener('error', done, { once: true });
@@ -80,9 +58,61 @@ function warmDecodeOffscreen() {
   }
 }
 
+/** Lift the fixed cinema stage smoothly offscreen as native editorial content enters below. */
+function syncHybridHandoff(scrollY, p, dom, metrics) {
+  const overflowPx = Math.max(0, scrollY - metrics.cinemaScrollLen);
+  const stageCulled = overflowPx > metrics.vh + 40;
+
+  if (dom._stageCulled !== stageCulled) {
+    dom._stageCulled = stageCulled;
+    dom.stage.style.visibility = stageCulled ? 'hidden' : 'visible';
+  }
+  if (!stageCulled) {
+    const liftY = overflowPx > 0.5 ? -overflowPx : 0;
+    if (dom._lastLiftY !== liftY) {
+      dom._lastLiftY = liftY;
+      dom.stage.style.transform = liftY === 0 ? 'none' : `translate3d(0, ${liftY.toFixed(1)}px, 0)`;
+    }
+  }
+
+  const inEditorial = overflowPx >= metrics.vh * 0.28;
+  if (dom._inEditorial !== inEditorial) {
+    dom._inEditorial = inEditorial;
+    dom.header.classList.toggle('is-editorial', inEditorial);
+    if (inEditorial) {
+      dom.header.classList.add('is-visible');
+      dom.header.inert = false;
+    }
+  }
+
+  const progVisible = p >= 0.045 && !inEditorial;
+  if (dom._progVis !== progVisible) {
+    dom._progVis = progVisible;
+    dom.scrollProgress?.classList.toggle('is-visible', progVisible);
+  }
+  if (progVisible && dom.scrollProgressBar) {
+    dom.scrollProgressBar.style.transform = `scaleX(${p.toFixed(4)})`;
+  }
+  return stageCulled;
+}
+
+function wireAnchorScrolling(isReduced) {
+  for (const link of document.querySelectorAll('a[href^="#"]')) {
+    link.addEventListener('click', (event) => {
+      const id = link.getAttribute('href').slice(1);
+      const target = id === 'top' ? null : document.getElementById(id);
+      if (id !== 'top' && !target) return;
+      event.preventDefault();
+      const top = target ? target.getBoundingClientRect().top + window.scrollY - 64 : 0;
+      window.scrollTo({ top, behavior: isReduced() ? 'auto' : 'smooth' });
+    });
+  }
+}
+
 async function boot() {
   const dom = collectDom();
-  initModals();
+  const openModal = initModals();
+  initHybridSections(openModal);
 
   const params = new URLSearchParams(window.location.search);
   const screenshotMode = params.get('screenshot') === '1';
@@ -93,14 +123,11 @@ async function boot() {
 
   let reduced = reducedQuery || reducedMedia.matches;
   let metrics = measureMetrics(dom);
+  wireAnchorScrolling(() => reduced);
 
   const state = {
-    currentP: paramP ?? 0,
-    targetP: paramP ?? 0,
-    pointer: { x: 0, y: 0 },
-    targetPointer: { x: 0, y: 0 },
-    rafId: 0,
-    lastTime: 0,
+    currentP: paramP ?? 0, targetP: paramP ?? 0, scrollY: 0,
+    pointer: { x: 0, y: 0 }, targetPointer: { x: 0, y: 0 }, rafId: 0, lastTime: 0,
   };
 
   function tick(now) {
@@ -110,10 +137,8 @@ async function boot() {
 
     if (screenshotMode || reduced) {
       state.currentP = state.targetP;
-      state.pointer.x = 0;
-      state.pointer.y = 0;
+      state.pointer.x = 0; state.pointer.y = 0;
     } else {
-      // Frame-rate independent exponential damping (consistent smoothness across 60/120/144Hz)
       const pEase = 1 - Math.exp(-15 * dt);
       const ptrEase = 1 - Math.exp(-8 * dt);
       state.currentP += (state.targetP - state.currentP) * pEase;
@@ -121,11 +146,12 @@ async function boot() {
       state.pointer.y += (state.targetPointer.y - state.pointer.y) * ptrEase;
     }
 
-    renderStage(state.currentP, state.pointer, reduced, dom, metrics);
+    const culled = syncHybridHandoff(state.scrollY, state.currentP, dom, metrics);
+    if (!culled) renderStage(state.currentP, state.pointer, reduced, dom, metrics);
 
     const pDelta = Math.abs(state.targetP - state.currentP);
     const ptrDelta = Math.abs(state.targetPointer.x - state.pointer.x) + Math.abs(state.targetPointer.y - state.pointer.y);
-    if (!screenshotMode && !reduced && (pDelta > 0.00025 || ptrDelta > 0.002)) {
+    if (!screenshotMode && !reduced && !culled && (pDelta > 0.00025 || ptrDelta > 0.002)) {
       state.rafId = requestAnimationFrame(tick);
     } else {
       state.lastTime = 0;
@@ -136,24 +162,17 @@ async function boot() {
     if (!state.rafId) state.rafId = requestAnimationFrame(tick);
   }
 
-  reducedMedia.addEventListener('change', (e) => {
-    reduced = reducedQuery || e.matches;
-    scheduleRender();
-  });
-
-  dom.brandHome.addEventListener('click', (event) => {
-    event.preventDefault();
-    window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
-  });
+  reducedMedia.addEventListener('change', (e) => { reduced = reducedQuery || e.matches; scheduleRender(); });
 
   if (!screenshotMode) {
     window.addEventListener('scroll', () => {
-      state.targetP = clamp(window.scrollY / metrics.maxScroll, 0, 1);
+      state.scrollY = window.scrollY;
+      state.targetP = clamp(state.scrollY / metrics.cinemaScrollLen, 0, 1);
       scheduleRender();
     }, { passive: true });
 
     window.addEventListener('pointermove', (event) => {
-      if (!finePointer.matches || reduced) return;
+      if (!finePointer.matches || reduced || dom._stageCulled) return;
       state.targetPointer.x = (event.clientX / metrics.vw) * 2 - 1;
       state.targetPointer.y = (event.clientY / metrics.vh) * 2 - 1;
       scheduleRender();
@@ -163,26 +182,28 @@ async function boot() {
   window.addEventListener('resize', () => {
     metrics = measureMetrics(dom);
     dom._lastMaskKey = '';
-    renderStage(state.currentP, state.pointer, reduced, dom, metrics);
+    state.scrollY = window.scrollY;
+    state.targetP = clamp(state.scrollY / metrics.cinemaScrollLen, 0, 1);
+    const culled = syncHybridHandoff(state.scrollY, state.currentP, dom, metrics);
+    if (!culled) renderStage(state.currentP, state.pointer, reduced, dom, metrics);
   }, { passive: true });
 
   if (paramP !== null) {
-    window.scrollTo(0, Math.round(paramP * metrics.maxScroll));
+    state.scrollY = Math.round(paramP * metrics.cinemaScrollLen);
+    window.scrollTo({ top: state.scrollY, behavior: 'instant' });
     state.currentP = paramP;
     state.targetP = paramP;
   } else {
-    state.currentP = clamp(window.scrollY / metrics.maxScroll, 0, 1);
+    state.scrollY = window.scrollY;
+    state.currentP = clamp(state.scrollY / metrics.cinemaScrollLen, 0, 1);
     state.targetP = state.currentP;
   }
-  renderStage(state.currentP, state.pointer, reduced, dom, metrics);
+  const initCulled = syncHybridHandoff(state.scrollY, state.currentP, dom, metrics);
+  if (!initCulled) renderStage(state.currentP, state.pointer, reduced, dom, metrics);
 
   const requiredImgs = screenshotMode
     ? Array.from(document.querySelectorAll('.stage img'))
-    : [
-        document.getElementById('img-s1-scene'),
-        document.getElementById('img-hero-glasses'),
-        document.getElementById('img-s1-near'),
-      ].filter(Boolean);
+    : ['img-s1-scene', 'img-hero-glasses', 'img-s1-near'].map((id) => document.getElementById(id)).filter(Boolean);
 
   await Promise.all([
     waitForImages(requiredImgs),
@@ -193,12 +214,9 @@ async function boot() {
     dom.loader.style.display = 'none';
     metrics = measureMetrics(dom);
     dom._lastMaskKey = '';
-    renderStage(state.currentP, { x: 0, y: 0 }, reduced, dom, metrics);
-    requestAnimationFrame(() => {
-      requestAnimationFrame(() => {
-        document.body.id = 'screenshot-ready';
-      });
-    });
+    const c = syncHybridHandoff(state.scrollY, state.currentP, dom, metrics);
+    if (!c) renderStage(state.currentP, { x: 0, y: 0 }, reduced, dom, metrics);
+    requestAnimationFrame(() => requestAnimationFrame(() => { document.body.id = 'screenshot-ready'; }));
   } else {
     dom.loader.classList.add('is-hidden');
     warmDecodeOffscreen();
